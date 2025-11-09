@@ -1,0 +1,80 @@
+﻿@page "/employees/edit/{Id:int}"
+@using CompanyManagementPortal.DTOs
+@using CompanyManagementPortal.WebUI.DTOs
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<h3 class="mb-4">🖊️ تعديل بيانات الموظف</h3>
+
+@if (employee == null)
+{
+    <p>جاري تحميل البيانات...</p>
+}
+else
+{
+    <EditForm Model="@employee" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">الاسم</label>
+            <InputText class="form-control" @bind-Value="employee.Name" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">البريد الإلكتروني</label>
+            <InputText class="form-control" @bind-Value="employee.Email" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">القسم</label>
+            <InputSelect class="form-select" @bind-Value="employee.DepartmentId">
+                <option value="">اختر قسمًا</option>
+                @foreach (var dept in departments)
+                {
+                    <option value="@dept.Id">@dept.Name</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">المدير (اختياري)</label>
+            <InputSelect class="form-select" @bind-Value="employee.ManagerId">
+                <option value="">بدون مدير</option>
+                @foreach (var mgr in managers)
+                {
+                    <option value="@mgr.Id">@mgr.Name</option>
+                }
+            </InputSelect>
+        </div>
+
+        <button class="btn btn-primary" type="submit">تحديث</button>
+        <button class="btn btn-secondary ms-2" @onclick="Cancel">إلغاء</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private EmployeeUpdateDto? employee;
+    private List<DepartmentDto> departments = new();
+    private List<CompanyManagementPortal.DTOs.EmployeeDto> managers = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        employee = await Http.GetFromJsonAsync<EmployeeUpdateDto>($"api/employees/{Id}");
+        departments = await Http.GetFromJsonAsync<List<DepartmentDto>>("api/departments");
+        managers = await Http.GetFromJsonAsync<List<CompanyManagementPortal.DTOs.EmployeeDto>>("api/employees");
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var response = await Http.PutAsJsonAsync($"api/employees/{Id}", employee);
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/employees");
+        }
+    }
+
+    private void Cancel() => Navigation.NavigateTo("/employees");
+}

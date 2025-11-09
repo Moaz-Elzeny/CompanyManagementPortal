@@ -1,0 +1,36 @@
+﻿@page "/employees"
+@using CompanyManagementPortal.WebUI.DTOs
+@inject HttpClient Http
+
+<h3 class="mb-4">📋 إدارة الموظفين</h3>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>الاسم</th>
+            <th>البريد الإلكتروني</th>
+            <th>القسم</th>
+            <th>المدير</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var emp in employees)
+        {
+            <tr>
+                <td>@emp.Name</td>
+                <td>@emp.Email</td>
+                <td>@emp.DepartmentName</td>
+                <td>@emp.ManagerName</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<EmployeeDto> employees = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        employees = await Http.GetFromJsonAsync<List<EmployeeDto>>("api/employees");
+    }
+}
